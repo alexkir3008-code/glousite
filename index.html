@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ROG • The Hidden Network</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Inconsolata&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body, html {
+      height: 100%;
+      font-family: 'Inconsolata', monospace;
+      background: #000;
+      color: #0f0;
+      overflow: hidden;
+      cursor: none;
+    }
+
+    .matrix-bg {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      z-index: -2;
+    }
+
+    .snowflake {
+      color: #0f0;
+      font-size: 1.2em;
+      position: fixed;
+      top: -10%;
+      z-index: -1;
+      user-select: none;
+      pointer-events: none;
+      opacity: 0.8;
+      text-shadow: 0 0 5px #0f0;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+    }
+
+    .slider {
+      display: flex;
+      width: 500%;
+      height: 100vh;
+      transition: transform 1s ease-in-out;
+      position: relative;
+      z-index: 1;
+    }
+
+    .slide {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      text-align: center;
+      position: relative;
+    }
+
+    .slide-content {
+      z-index: 2;
+      max-width: 900px;
+      text-shadow: 0 0 5px #0f0;
+    }
+
+    .slide h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 4rem;
+      margin-bottom: 20px;
+      color: #0f0;
+      text-shadow: 0 0 10px #0f0;
+    }
+
+    .slide p {
+      font-size: 1.5rem;
+      margin-bottom: 30px;
+      line-height: 1.8;
+      max-width: 700px;
+      text-shadow: 0 0 5px #0f0;
+    }
+
+    .code-text {
+      color: #090;
+      font-family: 'Inconsolata', monospace;
+      margin: 10px 0;
+      opacity: 0.7;
+    }
+
+    .btn {
+      background: transparent;
+      color: #0f0;
+      padding: 14px 30px;
+      border: 1px solid #0f0;
+      border-radius: 0;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.1rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      text-shadow: 0 0 5px #0f0;
+      box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      background: rgba(0, 255, 0, 0.1);
+      box-shadow: 0 0 20px rgba(0, 255, 0, 0.6);
+      transform: scale(1.05);
+    }
+
+    .dots {
+      position: absolute;
+      bottom: 30px;
+      display: flex;
+      gap: 12px;
+      z-index: 2;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      background: #090;
+      border: 1px solid #0f0;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .dot.active {
+      background: #0f0;
+      box-shadow: 0 0 10px #0f0;
+      transform: scale(1.3);
+    }
+
+    .nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0, 255, 0, 0.1);
+      color: #0f0;
+      width: 50px;
+      height: 50px;
+      border: 1px solid #0f0;
+      border-radius: 0;
+      font-size: 1.5rem;
+      cursor: pointer;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-shadow: 0 0 5px #0f0;
+    }
+
+    .cursor {
+      position: fixed;
+      width: 20px;
+      height: 20px;
+      border: 1px solid #0f0;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s;
+      box-shadow: 0 0 10px #0f0;
+    }
+
+    @media (max-width: 768px) {
+      .slide h1 { font-size: 2.5rem; }
+      .slide p { font-size: 1.1rem; }
+      .btn { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="cursor"></div>
+<canvas class="matrix-bg"></canvas>
+
+<!-- Снежинки будут добавлены скриптом -->
+<div class="slider" id="slider">
+
+  <!-- Слайд 1 -->
+  <div class="slide">
+    <div class="slide-content">
+      <h1>ПРОБУЖДЕНИЕ</h1>
+      <p class="code-text">// system.log: user_detected()</p>
+      <p>Ты чувствуешь? Система наблюдает. Каждый клик, каждый запрос — в их базе.</p>
+      <p>Но есть те, кто <b>вышел за пределы</b>.</p>
+      <p>Добро пожаловать в <b>ROG</b> — сеть для тех, кто <i>невидим</i>.</p>
+      <button class="btn" onclick="goToSlide(1)">ПРИНЯТЬ ВЫЗОВ</button>
+    </div>
+    <div class="dots">
+      <span class="dot active" data-slide="0"></span>
+      <span class="dot" data-slide="1"></span>
+      <span class="dot" data-slide="2"></span>
+      <span class="dot" data-slide="3"></span>
+      <span class="dot" data-slide="4"></span>
+    </div>
+  </div>
+
+  <!-- Слайд 2 -->
+  <div class="slide">
+    <div class="slide-content">
+      <h1>АННОНИМНОСТЬ — ПРАВО</h1>
+      <p class="code-text">// encryption: AES-256 | network: onion | identity: masked</p>
+      <p>ROG не требует паспорта. Ни ФИО. Ни номера.</p>
+      <p>Ты — <b>логин</b>. Твой пароль — <b>твой ключ</b>.</p>
+      <p>Ты входишь. Ты действуешь. Ты исчезаешь.</p>
+      <button class="btn" onclick="goToSlide(2)">УЗНАТЬ БОЛЬШЕ</button>
+    </div>
+    <div class="dots">
+      <span class="dot" data-slide="0"></span>
+      <span class="dot active" data-slide="1"></span>
+      <span class="dot" data-slide="2"></span>
+      <span class="dot" data-slide="3"></span>
+      <span class="dot" data-slide="4"></span>
+    </div>
+  </div>
+
+  <!-- Слайд 3 -->
+  <div class="slide">
+    <div class="slide-content">
+      <h1>ROG • ЦИФРОВАЯ КРОВЬ</h1>
+      <p class="code-text">// currency: ROG | value: 6 RUB | stability: blockchain-like</p>
+      <p>ROG — валюта <b>внутри системы, но не для системы</b>.</p>
+      <p>Она не печатается. Она <b>создаётся</b>.<br>Она не хранится в банке. Она <b>в твоём уме и коде</b>.</p>
+      <p>Используй её. Инвестируй. Передавай. <br>— И оставайся в тени.</p>
+      <button class="btn" onclick="goToSlide(3)">ДОСТУП К СЕТИ</button>
+    </div>
+    <div class="dots">
+      <span class="dot" data-slide="0"></span>
+      <span class="dot" data-slide="1"></span>
+      <span class="dot active" data-slide="2"></span>
+      <span class="dot" data-slide="3"></span>
+      <span class="dot" data-slide="4"></span>
+    </div>
+  </div>
+
+  <!-- Слайд 4 -->
+  <div class="slide">
+    <div class="slide-content">
+      <h1>СВЯЗЬ</h1>
+      <p class="code-text">// contact: encrypted_channel | status: online</p>
+      <p>Если ты готов войти в сеть — пиши.</p>
+      <p>🔹 <i class="fab fa-telegram"></i> <a href="https://t.me/fafeym" target="_blank" class="btn-contact">@fafeym</a><br>
+         🔹 <i class="fab fa-github"></i> <a href="https://github.com/alexkir3008-code" target="_blank" class="btn-contact">github.com/alexkir3008-code</a></p>
+      <p><i>Сообщение будет зашифровано. Ответ — через 72 часа.</i></p>
+      <button class="btn" onclick="goToSlide(4)">МИССИЯ</button>
+    </div>
+    <div class="dots">
+      <span class="dot" data-slide="0"></span>
+      <span class="dot" data-slide="1"></span>
+      <span class="dot" data-slide="2"></span>
+      <span class="dot active" data-slide="3"></span>
+      <span class="dot" data-slide="4"></span>
+    </div>
+  </div>
+
+  <!-- Слайд 5 -->
+  <div class="slide">
+    <div class="slide-content">
+      <h1>МИССИЯ</h1>
+      <p class="code-text">// mission: activate_freedom()</p>
+      <p><i>«Свобода — это не право. Свобода — это выбор не быть слышимым».</i></p>
+      <p>ROG — не валюта. Это <b>вирус в системе</b>.<br>Каждый перевод — акт сопротивления.</p>
+      <p>Ты уже в сети. Осталось только <b>принять это</b>.</p>
+      <button class="btn" onclick="goToSlide(0)">ВЕРНУТЬСЯ В НАЧАЛО</button>
+    </div>
+    <div class="dots">
+      <span class="dot" data-slide="0"></span>
+      <span class="dot" data-slide="1"></span>
+      <span class="dot" data-slide="2"></span>
+      <span class="dot" data-slide="3"></span>
+      <span class="dot active" data-slide="4"></span>
+    </div>
+  </div>
+
+</div>
+
+<button class="nav-btn prev" onclick="prevSlide()">&#10094;</button>
+<button class="nav-btn next" onclick="nextSlide()">&#10095;</button>
+
+<script>
+  // Матрица (улучшенная)
+  const canvas = document.querySelector('.matrix-bg');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜｦﾝ1234567890ΛΨΩ∫√∑∞∆∇∫≈≠≤≥÷×±∓∈∉⊂⊃⊆⊇⊕⊗⊥⋅°‰€¥£¢♠♥♦♣';
+  const fontSize = 16;
+  const columns = Math.floor(canvas.width / fontSize);
+  const drops = Array(columns).fill(0);
+
+  function drawMatrix() {
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    for (let i = 0; i < drops.length; i++) {
+      const char = chars[Math.floor(Math.random() * chars.length)];
+      const x = i * fontSize;
+      const y = drops[i] * fontSize;
+
+      ctx.fillStyle = y === drops[i] * fontSize ? '#0f0' : `rgba(0, ${Math.max(50, 200 - drops[i] * 5)}, 0, 0.6)`;
+      ctx.font = 'bold ' + fontSize + 'px Inconsolata';
+      ctx.fillText(char, x, y);
+
+      if (Math.random() > 0.98) drops[i] = 0;
+      drops[i]++;
+      if (drops[i] * fontSize > canvas.height + Math.random() * 100) drops[i] = 0;
+    }
+  }
+  setInterval(drawMatrix, 50);
+
+  // Снежинки (зелёные, как в матрице)
+  function createSnowflake() {
+    const snow = document.createElement('div');
+    snow.classList.add('snowflake');
+    snow.innerHTML = '❄';
+    snow.style.left = Math.random() * 100 + 'vw';
+    snow.style.opacity = Math.random() * 0.8 + 0.2;
+    snow.style.fontSize = Math.random() * 16 + 12 + 'px';
+    snow.style.animationDuration = Math.random() * 15 + 10 + 's';
+    document.body.appendChild(snow);
+    setTimeout(() => snow.remove(), 20000);
+  }
+  setInterval(createSnowflake, 400);
+
+  // Кастомный курсор
+  const cursor = document.querySelector('.cursor');
+  document.addEventListener('mousemove', (e) => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+  });
+
+  // Слайдер
+  let currentSlide = 0;
+  const slider = document.getElementById('slider');
+
+  function goToSlide(index) {
+    currentSlide = index;
+    updateSlider();
+  }
+
+  function nextSlide() {
+    if (currentSlide < 4) {
+      currentSlide++;
+      updateSlider();
+    }
+  }
+
+  function prevSlide() {
+    if (currentSlide > 0) {
+      currentSlide--;
+      updateSlider();
+    }
+  }
+
+  function updateSlider() {
+    slider.style.transform = `translateX(-${currentSlide * 100}vw)`;
+    document.querySelectorAll('.dot').forEach((dot, i) => {
+      dot.classList.toggle('active', i === currentSlide);
+    });
+  }
+
+  // Точки
+  document.querySelectorAll('.dot').forEach(dot => {
+    dot.addEventListener('click', () => {
+      currentSlide = parseInt(dot.getAttribute('data-slide'));
+      updateSlider();
+    });
+  });
+
+  // Управление
+  document.addEventListener('wheel', (e) => {
+    e.deltaY > 0 ? nextSlide() : prevSlide();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') nextSlide();
+    if (e.key === 'ArrowLeft') prevSlide();
+  });
+
+  // Создание снежинок при загрузке
+  window.onload = () => {
+    for (let i = 0; i < 20; i++) {
+      setTimeout(createSnowflake, i * 300);
+    }
+  };
+</script>
+
+</body>
+</html>
